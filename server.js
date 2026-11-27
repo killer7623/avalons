@@ -9,6 +9,11 @@ const send=(code,ev,o)=>{const s='event: '+ev+'\ndata: '+JSON.stringify(o)+'\n\n
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';
 function newCode(){for(let t=0;t<50;t++){let c='';for(let i=0;i<4;i++)c+=LET[crypto.randomInt(LET.length)];if(!rooms[c])return c}return null}
 setInterval(()=>{const now=Date.now();for(const c in rooms)if(now-rooms[c].last>IDLE_MS&&!(live[c]&&live[c].size))delete rooms[c];save()},3600e3).unref();
+function iceList(){
+  if(process.env.ICE_SERVERS){try{return JSON.parse(process.env.ICE_SERVERS)}catch(e){}}
+  const l=[{urls:'stun:stun.l.google.com:19302'}];
+  if(process.env.TURN_URL)l.push({urls:process.env.TURN_URL.split(',').map(x=>x.trim()),username:process.env.TURN_USER||'',credential:process.env.TURN_PASS||''});
+  return l}
 const PATH_OK=/^[A-Za-z0-9_-]+\/[A-Za-z0-9_.:~@+-]+$/,ADMIN=/^(game|deals)\//;
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 function body(req){return new Promise((ok,no)=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e6){no();req.destroy()}});req.on('end',()=>{try{ok(JSON.parse(b||'{}'))}catch(e){no(e)}})})}
@@ -17,6 +22,7 @@ const players=r=>Object.keys(r.store).filter(k=>k.startsWith('players/')&&!r.sto
 async function handler(req,res){
   const u=new URL(req.url,'http://x'),code=(u.searchParams.get('room')||'').toUpperCase(),R=rooms[code];
   if(u.pathname==='/healthz'){res.writeHead(200);return res.end('ok')}
+  if(u.pathname==='/api/ice')return json(res,{iceServers:iceList()});
   if(req.method==='POST'&&u.pathname==='/api/rooms/create'){
     if(Object.keys(rooms).length>=MAX_ROOMS)return json(res,{error:'Server is full, try later.'},503);
     const c=newCode();if(!c)return json(res,{error:'No codes free'},503);

@@ -44,6 +44,24 @@ add bots to try it alone. Friends on other devices need HTTPS: use a tunnel
 `openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/CN=avalon"`
 (the server uses key.pem and cert.pem automatically).
 
+## Voice and video troubleshooting
+Press **Join with video** or **Join voice only** in the "Table talk" panel. If nobody hears anybody:
+1. **Use HTTPS.** Browsers block the microphone on plain http (except localhost). The panel tells
+   you if that is the problem. Deploy on an https host or use a tunnel (see above).
+2. **Allow the microphone** when the browser asks. If you clicked Block, reset it in the address bar's site settings.
+3. **Tap anywhere on the page** once if you see tiles but hear nothing (some phones wait for a tap before playing sound).
+4. **Different networks need a relay.** Players on different Wi-Fi or mobile networks often cannot
+   connect directly. Each tile shows its status ("connecting", "failed"). If they stay on "connecting" or
+   show "failed", add a TURN relay server. Several providers offer free tiers (search "free TURN server"),
+   or run your own with coturn. Then set these environment variables on the server and restart:
+   ```
+   TURN_URL=turn:your-relay-host:3478,turns:your-relay-host:443
+   TURN_USER=username
+   TURN_PASS=password
+   ```
+   (or one `ICE_SERVERS` JSON array for full control). Players get them automatically.
+5. Calls connect every player to every other player, so 8-10 people on video is heavy. Use voice only.
+
 ## Good to know
 - Keep the host's tab open during a game: it deals roles and counts votes. Reloading it is fine.
 - Each browser is one player. A different browser or device is a different player and cannot read
@@ -53,7 +71,6 @@ add bots to try it alone. Friends on other devices need HTTPS: use a tunnel
 - The host's browser can technically see everyone's roles. For a fair game, host without playing, or
   have someone everyone trusts host.
 - During a game the host has "New game" at the bottom to return to the lobby.
-- Voice/video are peer-to-peer using a public STUN server only. Strict networks may fail to connect
-  (a TURN relay would be needed). Voice only is lighter for 8-10 players.
+- Voice/video are peer-to-peer (public STUN server by default; add a TURN relay for hard networks, see above).
 - Saves live in data.json; delete it (server stopped) for a clean slate.
 - Character art is original SVG drawn for this project, not official board game artwork.

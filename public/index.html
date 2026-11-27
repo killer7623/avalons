@@ -233,17 +233,17 @@ function lobby(){
  else c.appendChild(el('p','mute','Waiting for the host to start. Friends join with the room code shown at the bottom of the screen.'));
  app.appendChild(c)}
 const callEl=document.getElementById('call');
-let rm=null,lS=null,pcs={},pend={},tiles={},inCall=false,mic=true,cam=false;
+let rm=null,lS=null,pcs={},pend={},tiles={},inCall=false,mic=true,cam=false,ICE=[{urls:'stun:stun.l.google.com:19302'}];
 try{rm=await claude.use('room')}catch(e){}
 const vg=el('div','vg'),ctl=el('div'),st=el('p','mute');
 {const c=el('div','card');c.appendChild(el('h3',null,'Table talk (voice & video)'));c.append(st,vg,ctl);callEl.appendChild(c)}
 const sig=(to,type,data)=>{try{rm.emit('rtc',{from:me,to:to||null,type,data:data||null})}catch(e){}};
-function addTile(id,stream){let t=tiles[id];if(!t){t=el('div','vtile');const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=id===me;t.appendChild(v);t.appendChild(el('span',null,id===me?'You':nm(id)));vg.appendChild(t);tiles[id]=t}t.firstChild.srcObject=stream}
+function addTile(id,stream){let t=tiles[id];if(!t){t=el('div','vtile');const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=id===me;t.appendChild(v);t.appendChild(el('span',null,id===me?'You':nm(id)));vg.appendChild(t);tiles[id]=t}t.firstChild.srcObject=stream;if(stream&&t.firstChild.play)t.firstChild.play().catch(()=>{})}
 function rmTile(id){if(tiles[id]){tiles[id].remove();delete tiles[id]}}
-function mk(x){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});lS.getTracks().forEach(t=>pc.addTrack(t,lS));
+function mk(x){const pc=new RTCPeerConnection({iceServers:ICE});lS.getTracks().forEach(t=>pc.addTrack(t,lS));addTile(x,null);
  pc.onicecandidate=e=>{if(e.candidate)sig(x,'ice',e.candidate.toJSON())};
  pc.ontrack=e=>addTile(x,e.streams[0]);
- pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')st.textContent='Could not connect to '+nm(x)+' (strict network). Try another network.'};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState,t=tiles[x];if(t)t.lastChild.textContent=nm(x)+(s==='connected'?'':' ('+s+')');if(s==='failed')st.textContent='Could not connect to '+nm(x)+'. Their network may block direct calls (a relay server would be needed).'};
  pcs[x]=pc;return pc}
 function drop(x){if(pcs[x]){try{pcs[x].close()}catch(e){}delete pcs[x]}delete pend[x];rmTile(x)}
 async function flush(x){const pc=pcs[x];for(const c of(pend[x]||[])){try{await pc.addIceCandidate(c)}catch(e){}}pend[x]=[]}
@@ -256,8 +256,11 @@ async function onSig(d){const x=d.from;
  else if(d.type==='answer'){const pc=pcs[x];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d.data);await flush(x)}}
  else if(d.type==='ice'){const pc=pcs[x];if(!pc)return;if(pc.remoteDescription){try{await pc.addIceCandidate(d.data)}catch(e){}}else{(pend[x]=pend[x]||[]).push(d.data)}}}
 async function startCall(v){
- if(!rm||!navigator.mediaDevices){st.textContent='Live chat is not available in this browser.';return}
- try{lS=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{width:320,height:240,facingMode:'user'}:false})}catch(e){st.textContent='Could not use '+(v?'camera and mic':'the mic')+' ('+(e.name||'blocked')+'). Allow access in your browser; some embedded views block it.';return}
+ if(!rm){st.textContent='Live chat is not available on this link.';return}
+ if(!window.isSecureContext||!navigator.mediaDevices){st.textContent='Voice and video need a secure (https) address, or localhost. Open the site over https and try again.';return}
+ try{const r=await fetch('/api/ice');if(r.ok){const j=await r.json();if(j.iceServers&&j.iceServers.length)ICE=j.iceServers}}catch(e){}
+ const gm=vv=>navigator.mediaDevices.getUserMedia({audio:true,video:vv?{width:320,height:240,facingMode:'user'}:false});
+ try{try{lS=await gm(v)}catch(e){if(v&&e.name!=='NotAllowedError'&&e.name!=='SecurityError'){v=false;lS=await gm(false)}else throw e}}catch(e){const n=e.name||'';st.textContent=(n==='NotAllowedError'||n==='SecurityError')?(window.self!==window.top?'The microphone is blocked because the game is shown inside another page that does not allow it. Use the self-hosted version in its own tab (see the README), or talk on a Meet, Zoom or Discord call alongside.':'Microphone permission was denied. Click the lock or camera icon in the address bar, set Microphone (and Camera) to Allow, reload the page, and press Join again.'):n==='NotFoundError'?'No microphone was found on this device.':n==='NotReadableError'?'The microphone is being used by another app. Close it and try again.':'Could not start the microphone ('+(n||'error')+').';return}
  inCall=true;mic=true;cam=v;st.textContent='';addTile(me,lS);sig(null,'hello');ctlUi()}
 function leave(){sig(null,'bye');Object.keys(pcs).forEach(drop);if(lS)lS.getTracks().forEach(t=>t.stop());lS=null;Object.keys(tiles).forEach(rmTile);inCall=false;ctlUi()}
 function ctlUi(){ctl.replaceChildren();
@@ -266,7 +269,7 @@ function ctlUi(){ctl.replaceChildren();
   if(lS.getVideoTracks().length)ctl.appendChild(btn(cam?'Camera off':'Camera on','',()=>{cam=!cam;lS.getVideoTracks().forEach(t=>t.enabled=cam);ctlUi()}));
   ctl.appendChild(btn('Leave call','',leave))}}
 if(rm){rm.on('rtc',m=>{const d=m.data;if(!inCall||!d||d.from===me||(d.to&&d.to!==me))return;onSig(d).catch(()=>{})});addEventListener('beforeunload',()=>{if(inCall)sig(null,'bye')})}
-else st.textContent='Live chat is unavailable on this link.';
+else st.textContent='Live chat is unavailable on this link.';addEventListener('click',()=>Object.keys(tiles).forEach(i=>{const v=tiles[i].firstChild;if(v&&v.srcObject&&v.paused)v.play().catch(()=>{})}));
 ctlUi();
 tick();
 })();
