@@ -230,7 +230,7 @@ function lobby(){
  if(host){const n=Object.keys(P).length;const bn=['Arthur','Lancelot','Gawain','Bors','Kay','Tristan','Gareth','Bedivere','Galahad','Percy'];const addBots=async k=>{let cnt=Object.keys(P).length;for(let j=0;j<k&&cnt<10;j++,cnt++)await db.doc('players/bot'+Date.now()+j).set({name:'Bot '+bn[cnt%bn.length],bot:true})};
  c.appendChild(btn('Fill to 5 with test bots','',()=>addBots(Math.max(1,5-Object.keys(P).length))));c.appendChild(btn('+1 bot','',()=>addBots(1)));c.appendChild(btn('Remove bots','',async()=>{for(const i of Object.keys(P))if(P[i].bot)await db.doc('players/'+i).delete()}));
  const short=n<5&&!!O.bots;c.appendChild(btn(short?'Start with bots ('+n+' + '+(5-n)+' bots)':'Start game ('+n+' players)','pri',async()=>{if(Object.keys(P).length<5){await addBots(5-Object.keys(P).length);for(let t=0;t<40&&Object.keys(P).length<5;t++)await new Promise(r=>setTimeout(r,100))}await start()},n>10||(n<5&&!O.bots)||n<1));c.appendChild(el('p','mute','Needs 5 to 10 players. Your browser acts as the game master: keep this tab open during play.'))}
- else c.appendChild(el('p','mute','Waiting for the host to start. Share this link with 5 to 10 friends.'));
+ else c.appendChild(el('p','mute','Waiting for the host to start. Friends join with the room code shown at the bottom of the screen.'));
  app.appendChild(c)}
 const callEl=document.getElementById('call');
 let rm=null,lS=null,pcs={},pend={},tiles={},inCall=false,mic=true,cam=false;

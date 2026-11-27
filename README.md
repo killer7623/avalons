@@ -1,31 +1,35 @@
-# Avalon Online (self-hosted)
+# Avalon Online (self-hosted, with room codes)
 
 Hidden-role game for 5-10 players: round table, character portraits, secret votes, optional
 Mordred / Oberon / Lady of the Lake, bots to fill empty seats, voice and video chat.
-No dependencies. Needs Node.js 18+ (or Docker).
+Many groups can play at once, each in its own room. No dependencies: Node.js 18+ (or Docker).
 
-## 1. Put it on a server (recommended: HTTPS host)
-Voice/video and the secret-role encryption only work on **HTTPS** (or localhost), so deploy
-somewhere that gives you an https:// address. Pick one:
+## How rooms work
+1. Open the site. Press **Create a room**. You get a 4-letter room code (for example `KTRM`) and
+   you become that room's **host**.
+2. Friends open the same site and type the code under "enter a room code" (or use the invite link).
+3. Everybody enters a name and presses Join. The host chooses options and presses Start.
+4. The bar at the bottom of the screen shows the room code, **Copy invite link**, **Copy host link**
+   (host only) and **Leave room**. Reopening the site offers "Rejoin" for your last room.
+- Every room is separate: its own players, game, bots and chat.
+- Host powers belong to the browser that created the room. To host from another device, press
+  **Copy host link** and open that link there (keep it private; it contains the host key).
+- Rooms are deleted after 24 hours with no activity.
 
-**Render (free, easiest)**
-1. Put this folder in a GitHub repo.
-2. Render dashboard -> New -> Blueprint -> pick the repo. `render.yaml` does the rest.
-3. When it is live, open Environment and copy the generated `HOST_TOKEN`.
-4. Host link: `https://YOUR-APP.onrender.com/?host=THE_TOKEN`. Player link: the same without `?host=`.
-(Free plans sleep when idle and may lose saved game data on redeploy. That is fine for game nights.)
+## 1. Put it on a server (HTTPS required for secret roles and voice/video)
+**Render (free, easiest)**: put this folder in a GitHub repo, then Render -> New -> Blueprint -> pick the repo.
+`render.yaml` does the rest. Share the `https://YOUR-APP.onrender.com` address.
+(Free plans sleep when idle and may lose saved rooms on redeploy; fine for game nights.)
 
-**Railway / Fly.io / any Docker host**
-Deploy the folder (a `Dockerfile` is included). Set env var `HOST_TOKEN` to a long random
-secret and expose port 3000. Optional: `PUBLIC_URL=https://your-domain` so the startup log
-prints the right links, `DATA_DIR=/data` to keep saves on a mounted volume.
+**Railway / Fly.io / any Docker host**: deploy the folder (a `Dockerfile` is included), expose port 3000.
+Optional env vars: `PUBLIC_URL=https://your-domain` (startup log shows the right link),
+`DATA_DIR=/data` (keep saves on a mounted volume), `PORT`.
 
-**Your own VPS (Ubuntu etc.)**
+**Your own VPS**
 ```
-sudo apt install -y nodejs        # Node 18+
-HOST_TOKEN=pick-a-long-secret PORT=3000 node server.js
+PORT=3000 node server.js
 ```
-For HTTPS put Caddy in front (automatic certificates). Caddyfile:
+Put Caddy in front for automatic HTTPS (Caddyfile):
 ```
 yourdomain.com {
   reverse_proxy localhost:3000
@@ -33,31 +37,23 @@ yourdomain.com {
 ```
 Keep it running with pm2 (`npm i -g pm2 && pm2 start server.js`) or a systemd service.
 
-## 2. Play
-1. You (host) open `https://your-site/?host=YOUR_TOKEN` once. The browser remembers it.
-2. Send everyone else `https://your-site/`.
-3. Everybody types a name and presses Join. Host presses Start (5-10 players).
-   Tick "Fill empty seats with bots" to start with fewer people.
-4. During a game the host can use "New game" at the bottom to return to the lobby.
-
-## Run on your own computer
-`node server.js` (or start.bat / start.sh). The terminal prints the host and player links.
-`http://localhost:3000` works as is for a solo test with bots. For friends on other devices you
-need HTTPS: a tunnel (`cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`)
-or a self-signed cert: `openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/CN=avalon"`
+## 2. Run on your own computer
+`node server.js` (or start.bat / start.sh), then open http://localhost:3000. Create a room and
+add bots to try it alone. Friends on other devices need HTTPS: use a tunnel
+(`cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`) or a self-signed cert:
+`openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/CN=avalon"`
 (the server uses key.pem and cert.pem automatically).
 
-## Settings (environment variables)
-- `HOST_TOKEN` secret that makes a browser the host (if unset, one is generated and saved in host-token.txt)
-- `PORT` (default 3000), `PUBLIC_URL`, `DATA_DIR`
-
 ## Good to know
-- Keep the host's tab open during a game: it deals roles and counts votes. Reload it and the game continues.
-- Each browser is one player. A different browser or device is a different player and cannot read another's role.
-- Anyone with the player link can join and write to the lobby. Share the link only with people you trust.
+- Keep the host's tab open during a game: it deals roles and counts votes. Reloading it is fine.
+- Each browser is one player. A different browser or device is a different player and cannot read
+  another's role.
+- Anyone with a room code can join that room, so share codes only with people you trust.
+  Codes are 4 letters; the server holds at most 300 rooms.
 - The host's browser can technically see everyone's roles. For a fair game, host without playing, or
   have someone everyone trusts host.
+- During a game the host has "New game" at the bottom to return to the lobby.
 - Voice/video are peer-to-peer using a public STUN server only. Strict networks may fail to connect
   (a TURN relay would be needed). Voice only is lighter for 8-10 players.
-- Game saves live in data.json; delete it (server stopped) for a clean slate.
+- Saves live in data.json; delete it (server stopped) for a clean slate.
 - Character art is original SVG drawn for this project, not official board game artwork.
