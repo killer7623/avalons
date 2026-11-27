@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avalon Online</title>
+<script src="shim.js"></script>
+<style>
+:root{--bg:#f2f0f7;--card:#fff;--ink:#1c1b29;--mute:#6d6b80;--line:#dedbea;--good:#2b6cd4;--evil:#c2255c;--gold:#b8860b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13121c;--card:#1c1b29;--ink:#eeedf7;--mute:#9a98b0;--line:#2e2c42;--good:#6ea0ff;--evil:#ff6b9a;--gold:#ffd166;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13121c;--card:#1c1b29;--ink:#eeedf7;--mute:#9a98b0;--line:#2e2c42;--good:#6ea0ff;--evil:#ff6b9a;--gold:#ffd166;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:0}h1 span{color:var(--gold)}
+.sub{color:var(--mute);margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:17px}
+.track{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--mute)}
+.dot.s{background:var(--good);border-color:var(--good);color:#fff}.dot.f{background:var(--evil);border-color:var(--evil);color:#fff}.dot.now{border-color:var(--gold);color:var(--gold)}
+.pl{display:flex;flex-wrap:wrap;gap:8px}
+.p{padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;background:transparent;color:var(--ink);font-family:inherit;font-size:15px}
+.p.on{border-color:var(--gold);border-width:2px}
+.tag{font-size:11px;font-weight:700;color:var(--gold);margin-left:6px}
+.btn{padding:10px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#111}
+.btn.g{background:var(--good);border-color:var(--good);color:#fff}.btn.e{background:var(--evil);border-color:var(--evil);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.role{font-size:20px;font-weight:800;margin:0;text-align:center}.crest{width:112px;height:112px;display:block;margin:0 auto 8px}.crest.sm{width:34px;height:34px;margin:0;flex:none}.cast{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}.cast>div{text-align:center;font-size:11px;color:var(--mute)}.cast .crest{width:46px;height:46px;margin:0 auto}.rv{display:flex;align-items:center;gap:10px;margin:6px 0}#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#1a1f1a}#bg svg{width:100%;height:100%;display:block}
+html:root:root{--bg:#13121c;--card:rgba(24,24,34,.92);--ink:#eeedf7;--mute:#b9b7cc;--line:#3a3850;--good:#6ea0ff;--evil:#ff6b9a;--gold:#ffd166;color-scheme:dark}
+body{background:#1a1f1a}h1,.sub{text-shadow:0 2px 6px #000}.sub{color:#e6e0cc}
+.tbl{position:relative;width:100%;max-width:520px;aspect-ratio:1;margin:14px auto 46px}
+.tbl .rim{position:absolute;inset:11%;border-radius:50%;background:#26262a;box-shadow:0 8px 26px #000b,inset 0 0 0 4px #4d4d56}
+.tbl .surf{position:absolute;inset:14.5%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6b7a3a,#3f4a22 75%);box-shadow:inset 0 0 40px #000b;color:#f2ead3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:6%}
+.mt{display:flex;gap:6px;justify-content:center}
+.tk{width:34px;height:34px;border-radius:50%;border:2px solid #c9a24a;background:#14172e;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#c9a24a}
+.tk.s{background:#2b6cd4;border-color:#9bbcff;color:#fff}.tk.f{background:#c2255c;border-color:#ff9ab8;color:#fff}.tk.now{box-shadow:0 0 0 3px #ffd166}
+.rj{display:flex;gap:5px;align-items:center;font-size:11px}.rj i{width:20px;height:20px;border-radius:50%;background:#0007;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}.rj i.on{background:#ffd166;color:#111}.rj i.bad{background:#c2255c;color:#fff}
+.st{font-size:12px;font-weight:700}.sc{font-size:11px}.sc b.g{color:#8fd0ff}.sc b.e{color:#ff8fb0}
+.seat{position:absolute;width:19%;transform:translate(-50%,-50%)}
+.av{aspect-ratio:1;border-radius:50%;border:3px solid #55555c;background:#1a1a22;overflow:hidden;position:relative;box-shadow:0 3px 8px #000a}.av svg{width:100%;height:100%;display:block;margin:0}
+.seat.lead .av{border-color:#ffd166}.seat.on .av{border-color:#6ea0ff;box-shadow:0 0 0 3px #6ea0ff,0 0 14px #6ea0ff}.seat.ok .av{border-color:#51cf66}.seat.no .av{border-color:#ff6b6b}
+.seat .nmx{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:11px;font-weight:700;background:#1b1b20;color:#eee;border:1px solid #55555c;padding:1px 8px;border-radius:3px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.seat .pill{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;background:#ffd166;color:#111;padding:1px 6px;border-radius:99px;z-index:2;white-space:nowrap}.seat .pill.lk{top:auto;bottom:8px;left:-6px;transform:none;background:#8e5bd1;color:#fff}
+.seat .vt{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}.seat .vt.y{background:#2f9e44}.seat .vt.n{background:#e03131}
+.horn{position:absolute;left:12%;top:-12%;width:76%;pointer-events:none;z-index:2}.kx{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.vtile{position:relative;aspect-ratio:4/3;background:#1c1b29;border-radius:10px;overflow:hidden}.vtile video{width:100%;height:100%;object-fit:cover}.vtile span{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}.good{color:var(--good)}.evil{color:var(--evil)}
+.mute{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div id="bg"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24323a"/><stop offset=".55" stop-color="#8a7650"/><stop offset="1" stop-color="#3c3a28"/></linearGradient></defs><rect width="800" height="500" fill="url(#sk)"/><path d="M0 300L120 190L210 260L330 140L460 280L560 200L700 290L800 230V500H0Z" fill="#59605a" opacity=".85"/><path d="M0 370L90 310L200 360L320 290L450 370L580 310L700 380L800 330V500H0Z" fill="#2f3a2b"/><g fill="#16221a"><path d="M10 500L45 340L80 500Z"/><path d="M60 500L90 390L120 500Z"/><path d="M120 500L150 410L180 500Z"/><path d="M640 500L675 400L710 500Z"/><path d="M700 500L740 330L780 500Z"/><path d="M760 500L790 410L820 500Z"/><path d="M300 500L325 440L350 500Z"/><path d="M470 500L495 445L520 500Z"/></g><rect width="800" height="500" fill="#000" opacity=".3"/></svg></div>
+<main>
+  <h1>Avalon <span>Online</span></h1>
+  <p class="sub">Hidden roles, secret votes, one traitor-filled kingdom. 5 to 10 players.</p>
+  <div id="app"><p class="mute">Loading…</p></div>
+  <div id="call"></div>
+</main>
+<script>
+(async function(){
+const app=document.getElementById('app');
+let db,user,me,host=false,key,P={},A={},D={},G=null,myDeal=null,dealSig='',busy=false,sel=[],show=false,secret=null,O={},LR={},mv={},armReset=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const EC={name:'ECDH',namedCurve:'P-256'},AG={name:'AES-GCM',length:256},S=crypto.subtle;
+async function seal(pubJ,obj){const eph=await S.generateKey(EC,true,['deriveKey']),pub=await S.importKey('jwk',pubJ,EC,false,[]);
+ const k=await S.deriveKey({name:'ECDH',public:pub},eph.privateKey,AG,false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await S.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));
+ return{e:await S.exportKey('jwk',eph.publicKey),i:b64(iv),c:b64(ct)}}
+async function unseal(s){const pr=await S.importKey('jwk',key.priv,EC,false,['deriveKey']),pub=await S.importKey('jwk',s.e,EC,false,[]);
+ const k=await S.deriveKey({name:'ECDH',public:pub},pr,AG,false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:ub(s.i)},k,ub(s.c))))}
+const SZ={5:[2,3,2,3,3],6:[2,3,4,3,4],7:[2,3,3,4,4],8:[3,4,4,5,5],9:[3,4,4,5,5],10:[3,4,4,5,5]},EV={5:2,6:2,7:3,8:3,9:3,10:4};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=id=>(P[id]&&P[id].name)||'?';
+const isBot=id=>!!(P[id]&&P[id].bot),bw=()=>new Promise(r=>setTimeout(r,1300));
+function botVote(id){const ev=EVR.includes(secret.roles[id]),he=G.team.some(i=>EVR.includes(secret.roles[i]));if(ev)return he||Math.random()<.4;return he?Math.random()<.3:Math.random()<.85}
+const FACE=`<circle cx='50' cy='54' r='17' fill='#f1d3b0'/><circle cx='44' cy='52' r='2' fill='#222'/><circle cx='56' cy='52' r='2' fill='#222'/>`;
+const EVR=['Assassin','Morgana','Minion','Mordred','Oberon'];
+const ART={
+Merlin:`<path d='M34 58Q50 96 66 58Q50 70 34 58Z' fill='#e8e8f0'/>`+FACE+`<path d='M30 46L50 6L70 46Z' fill='#3b2f8f'/><ellipse cx='50' cy='46' rx='27' ry='6' fill='#2d2370'/><circle cx='50' cy='28' r='3.5' fill='#ffd166'/>`,
+Percival:`<path d='M24 92Q50 68 76 92Z' fill='#9aa5b1'/><path d='M32 62V42Q50 18 68 42V62Q50 72 32 62Z' fill='#b6c0cb'/><rect x='37' y='46' width='26' height='6' rx='2' fill='#222'/><path d='M50 22Q64 6 74 18Q62 18 55 30Z' fill='#2b6cd4'/>`,
+Servant:`<path d='M30 24H70V52Q70 76 50 88Q30 76 30 52Z' fill='#2b6cd4' stroke='#ffd166' stroke-width='3'/><path d='M50 32V78M36 50H64' stroke='#ffd166' stroke-width='5'/>`,
+Assassin:`<path d='M26 78Q26 22 50 20Q74 22 74 78Z' fill='#2a2030'/><ellipse cx='50' cy='50' rx='14' ry='16' fill='#120d16'/><circle cx='44' cy='49' r='2.5' fill='#ff6b9a'/><circle cx='56' cy='49' r='2.5' fill='#ff6b9a'/><path d='M74 58L86 88L78 88Z' fill='#cfd5dc'/><rect x='69' y='54' width='13' height='4' fill='#8a5a2b'/>`,
+Morgana:`<path d='M26 84Q22 32 50 28Q78 32 74 84Q62 62 50 62Q38 62 26 84Z' fill='#5c1a4d'/>`+FACE+`<path d='M34 36L38 22L45 31L50 16L55 31L62 22L66 36Z' fill='#ffd166'/>`,
+Mordred:`<path d='M32 44Q18 32 22 14Q34 26 42 36Z' fill='#c2255c'/><path d='M68 44Q82 32 78 14Q66 26 58 36Z' fill='#c2255c'/><path d='M30 62V44Q50 24 70 44V62Q50 74 30 62Z' fill='#1c1c24'/><rect x='36' y='48' width='11' height='5' fill='#ff6b9a'/><rect x='53' y='48' width='11' height='5' fill='#ff6b9a'/>`,
+Oberon:`<path d='M22 86Q26 28 50 24Q74 28 78 86Z' fill='#46443f'/><ellipse cx='50' cy='50' rx='13' ry='16' fill='#e9e6df'/><circle cx='44' cy='48' r='2.5' fill='#222'/><circle cx='56' cy='48' r='2.5' fill='#222'/><text x='50' y='80' text-anchor='middle' font-size='16' fill='#ffd166'>?</text>`,
+Minion:`<path d='M26 80Q26 26 50 24Q74 26 74 80Z' fill='#6b2b3a'/><ellipse cx='50' cy='54' rx='14' ry='15' fill='#9fb58a'/><circle cx='44' cy='50' r='2.5' fill='#222'/><circle cx='56' cy='50' r='2.5' fill='#222'/><path d='M44 62l2 7 2-7zM52 62l2 7 2-7z' fill='#fff'/>`,
+Lady:`<path d='M26 80Q26 32 50 28Q74 32 74 80Q62 66 50 66Q38 66 26 80Z' fill='#2aa7a0'/>`+FACE+`<path d='M40 40Q50 30 60 40' stroke='#9be7ff' stroke-width='3' fill='none'/><path d='M18 90Q29 80 40 90T62 90T84 90' stroke='#9be7ff' stroke-width='3' fill='none'/>`};
+function crest(r,cls){const w=document.createElement('div');w.innerHTML=`<svg class='crest ${cls||''} ${EVR.includes(r)?'evil':'good'}' viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='currentColor' fill-opacity='.16' stroke='currentColor' stroke-width='3'/>${ART[r]||''}</svg>`;return w.firstChild}
+try{user=await claude.use('user');db=await claude.use('db');if(user){me=await user.id();host=await user.canEdit()}}catch(e){}
+if(!db||!me||!S){app.replaceChildren(el('p','mute','Sign in to claude.ai and open this link to play (a secure browser is required).'));return}
+try{key=JSON.parse(localStorage.getItem('avkey')||'null')}catch(e){}
+if(!key){const kp=await S.generateKey(EC,true,['deriveKey']);key={priv:await S.exportKey('jwk',kp.privateKey),pub:await S.exportKey('jwk',kp.publicKey)};try{localStorage.setItem('avkey',JSON.stringify(key))}catch(e){}}
+try{secret=JSON.parse(localStorage.getItem('avsecret')||'null')}catch(e){}
+const sub=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());f(o);tick()},()=>{});
+sub('players',o=>P=o);sub('acts',o=>A=o);sub('deals',o=>D=o);sub('game',o=>O=o.opts||{});
+db.doc('game/main').onSnapshot(s=>{G=s.exists?s.data():null;tick()},()=>{});
+async function adv(patch){G=Object.assign({},G,patch,{seq:G.seq+1});await db.doc('game/main').set(G)}
+const endGame=(w,r,x)=>adv(Object.assign({phase:'over',winner:w,reason:r,reveal:secret.roles},x||{}));
+const cur=id=>{const a=A[id];return a&&G&&a.k===G.seq?a:null};
+async function start(){
+ const ids=shuffleIds(),n=ids.length,e=EV[n],g=n-e;
+ const ev=['Assassin'].concat(O.mordred?['Mordred']:[],O.oberon?['Oberon']:[],['Morgana']).slice(0,e);
+ const roles=shuf(['Merlin','Percival'].concat(Array(g-2).fill('Servant'),ev,Array(e-ev.length).fill('Minion')));
+ const R={};ids.forEach((id,i)=>R[id]=roles[i]);
+ const evil=r=>['Assassin','Morgana','Minion','Mordred','Oberon'].includes(r),list=f=>ids.filter(f).map(nm).sort().join(', ')||'nobody';
+ secret={roles:R,merlin:ids.find(i=>R[i]==='Merlin'),assassin:ids.find(i=>R[i]==='Assassin')};
+ try{localStorage.setItem('avsecret',JSON.stringify(secret))}catch(x){}
+ for(const id of ids){const r=R[id];let info='You know nothing. Trust wisely.';
+  if(r==='Merlin')info='The forces of evil are: '+list(i=>evil(R[i])&&R[i]!=='Mordred');
+  if(r==='Percival')info='Merlin'+(roles.includes('Morgana')?' is one of: ':' is: ')+list(i=>R[i]==='Merlin'||R[i]==='Morgana');
+  if(evil(r))info='Your evil allies: '+list(i=>i!==id&&evil(R[i])&&R[i]!=='Oberon');
+  if(r==='Oberon')info='You work alone. You do not know your allies and they do not know you.';
+  if(!P[id].bot)await db.doc('deals/'+id).set(await seal(P[id].pub,{role:r,evil:evil(r),info}))}
+ G={phase:'propose',seq:(G?G.seq:0)+1,order:ids,n,leader:0,round:0,rejects:0,results:[],team:[],lastVote:null,lastMission:null,winner:null,reveal:null,assassin:null,hostPub:key.pub,cast:roles.slice().sort(),ladyOn:!!O.lady,lady:O.lady?ids[n-1]:null,ladyUsed:O.lady?[ids[n-1]]:[],ladySeal:[]};
+ await db.doc('game/main').set(G)}
+function shuffleIds(){return shuf(Object.keys(P))}
+async function run(){
+ if(!host||!G||busy||G.phase==='lobby'||G.phase==='over'||!secret)return;busy=true;const s0=G.seq;
+ try{const n=G.n,ids=G.order,nl=(G.leader+1)%n;
+  if(G.phase==='propose'){const a=cur(ids[G.leader]);if(isBot(ids[G.leader])){await bw();await adv({phase:'vote',team:shuf(ids).slice(0,SZ[n][G.round])})}else if(a&&a.kind==='team'&&a.p.length===SZ[n][G.round])await adv({phase:'vote',team:a.p})}
+  else if(G.phase==='vote'&&ids.every(i=>isBot(i)||(cur(i)&&cur(i).kind==='vote'))){
+   const sg=()=>ids.map(i=>isBot(i)?0:(cur(i)?cur(i).ts:0)).join();const s1=sg();await new Promise(r=>setTimeout(r,4000));if(sg()!==s1){busy=false;setTimeout(run,100);return}const votes={};for(const i of ids)votes[i]=isBot(i)?botVote(i):(await unseal(cur(i).p)).v;
+   const ok=Object.values(votes).filter(Boolean).length*2>n;
+   if(ok)await adv({phase:'mission',lastVote:{votes,ok,team:G.team},rejects:0});
+   else if(G.rejects+1>=5)await endGame('evil','Five teams in a row were rejected.',{lastVote:{votes,ok,team:G.team}});
+   else await adv({phase:'propose',lastVote:{votes,ok,team:G.team},rejects:G.rejects+1,leader:nl,team:[]})}
+  else if(G.phase==='mission'&&G.team.every(i=>isBot(i)||(cur(i)&&cur(i).kind==='card'))){
+   if(G.team.some(isBot))await bw();let f=0;for(const i of G.team){const okc=isBot(i)?!(EVR.includes(secret.roles[i])&&Math.random()<.7):(await unseal(cur(i).p)).s;if(!okc)f++}
+   const need=(n>=7&&G.round===3)?2:1,ok=f<need,results=G.results.concat([ok]),sc=results.filter(Boolean).length,fc=results.length-sc,lm={fails:f,size:G.team.length,ok};
+   if(fc>=3)await endGame('evil','Three missions failed.',{results,lastMission:lm});
+   else if(sc>=3)await adv({phase:'assassin',assassin:secret.assassin,results,lastMission:lm});
+   else await adv({phase:(G.ladyOn&&results.length>=2)?'lady':'propose',round:G.round+1,leader:nl,results,lastMission:lm,team:[],rejects:0})}
+  else if(G.phase==='lady'){let a=cur(G.lady);if(isBot(G.lady)){await bw();a={kind:'lady',p:shuf(ids.filter(i=>i!==G.lady&&!G.ladyUsed.includes(i)))[0]}}if(a&&a.kind==='lady'&&a.p!==G.lady&&!G.ladyUsed.includes(a.p)&&P[a.p]){const ev2=['Assassin','Morgana','Minion','Mordred','Oberon'].includes(secret.roles[a.p]);const s=isBot(G.lady)?null:await seal(P[G.lady].pub,{t:a.p,evil:ev2});await adv({phase:'propose',lady:a.p,ladyUsed:G.ladyUsed.concat([a.p]),ladySeal:G.ladySeal.concat([{by:G.lady,t:a.p,s}])})}}
+  else if(G.phase==='assassin'){let a=cur(G.assassin);if(isBot(G.assassin)){await bw();a={kind:'kill',p:shuf(ids.filter(i=>!EVR.includes(secret.roles[i])))[0]}}if(a&&a.kind==='kill')await endGame(a.p===secret.merlin?'evil':'good',a.p===secret.merlin?'The Assassin found Merlin.':'The Assassin missed Merlin.',{killed:a.p})}
+ }catch(e){}busy=false;if(G&&G.seq!==s0)setTimeout(run,60)}
+async function loadDeal(){const d=D[me];if(!d)return;const sig=d.c;if(sig===dealSig)return;dealSig=sig;try{myDeal=await unseal(d);render()}catch(e){myDeal=null}}
+async function loadLady(){if(!G||!G.ladySeal)return;if(!G.ladySeal.length&&Object.keys(LR).length)LR={};let ch=false;for(let i=0;i<G.ladySeal.length;i++){const e=G.ladySeal[i];if(e.by===me&&!LR[i]){try{LR[i]=await unseal(e.s);ch=true}catch(x){}}}if(ch)render()}
+function tick(){loadDeal();loadLady();render();run()}
+const act=(k,p)=>db.doc('acts/'+me).set({k:G.seq,kind:k,p,ts:Date.now()});
+function btn(t,c,f,dis){const b=el('button','btn '+(c||''),t);b.onclick=f;if(dis)b.disabled=true;return b}
+const SKN=['#f1d3b0','#e0b48a','#c68e5e','#8d5a3a','#f6dcc2'],HCL=['#2b1b12','#6b3b1e','#c9a24a','#b0b0b8','#7a2b2b','#1c1c24'],CLO=['#2b6cd4','#2aa7a0','#8e5bd1','#c2255c','#d9822b','#4a8a3a','#a33a3a','#3b5b8a'];
+function hsh(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function portrait(id){const h=hsh(id),sk=SKN[h%5],hc=HCL[(h>>3)%6],cl=CLO[(h>>6)%8],st=(h>>9)%4;
+ const hair=[`<path d='M30 52Q30 28 50 28Q70 28 70 52Q62 40 50 40Q38 40 30 52Z' fill='${hc}'/>`,`<path d='M28 62Q24 24 50 24Q76 24 72 62Q70 40 50 38Q30 40 28 62Z' fill='${hc}'/>`,`<path d='M30 50Q32 26 50 26Q68 26 70 50L64 44Q50 34 36 44Z' fill='${hc}'/><rect x='46' y='20' width='8' height='10' rx='4' fill='${hc}'/>`,`<path d='M30 56Q26 22 50 22Q74 22 70 56Q66 38 50 36Q34 38 30 56Z' fill='${hc}'/><rect x='27' y='54' width='7' height='22' rx='3' fill='${hc}'/><rect x='66' y='54' width='7' height='22' rx='3' fill='${hc}'/>`][st];
+ const w=document.createElement('div');w.innerHTML=`<svg viewBox='0 0 100 100'><rect width='100' height='100' fill='${cl}' fill-opacity='.35'/><path d='M14 100Q18 74 50 72Q82 74 86 100Z' fill='${cl}'/><rect x='44' y='62' width='12' height='12' fill='${sk}'/><ellipse cx='50' cy='50' rx='17' ry='19' fill='${sk}'/>${hair}<circle cx='43' cy='50' r='2' fill='#222'/><circle cx='57' cy='50' r='2' fill='#222'/><path d='M44 59Q50 63 56 59' stroke='#7a3d2b' stroke-width='2' fill='none'/></svg>`;return w.firstChild}
+const HORN=`<svg class='horn' viewBox='0 0 100 40'><path d='M8 40Q0 10 22 0Q20 22 36 36Z' fill='#e0245e'/><path d='M92 40Q100 10 78 0Q80 22 64 36Z' fill='#e0245e'/></svg>`,KX=`<svg class='kx' viewBox='0 0 100 100'><path d='M18 18L82 82M82 18L18 82' stroke='#e0245e' stroke-width='10' stroke-linecap='round'/></svg>`;
+function tableView(){
+ const n=G.n,T=el('div','tbl'),mi=Math.max(0,G.order.indexOf(me)),picking=G.phase==='propose'&&G.order[G.leader]===me;
+ const ct=G.phase==='propose'?'Status: '+nm(G.order[G.leader])+' picks '+SZ[n][G.round]:G.phase==='vote'?'Status: voting on the team':G.phase==='mission'?'Status: quest underway':G.phase==='lady'?'Status: Lady of the Lake':G.phase==='assassin'?'Status: the Assassin strikes':'Status: FINISHED';
+ T.appendChild(el('div','rim'));
+ const S=el('div','surf'),mt=el('div','mt');
+ for(let i=0;i<5;i++){const r=G.results[i];mt.appendChild(el('div','tk'+(r===true?' s':r===false?' f':i===G.results.length&&G.phase!=='over'?' now':''),r===undefined?SZ[n][i]:(r?'✓':'✗')))}
+ S.appendChild(mt);
+ S.appendChild(el('div','sc',n>=7?'Fails required on quest 4: 2':'Fails required: 1'));
+ const rj=el('div','rj');rj.appendChild(el('span',null,'Rejects'));for(let i=1;i<=5;i++)rj.appendChild(el('i',i<=G.rejects?(i===5?'bad':'on'):'',i));S.appendChild(rj);
+ S.appendChild(el('div','st',ct));
+ const gs=G.results.filter(Boolean).length,s2=el('div','sc');s2.append('Good ',el('b','g',gs),' vs ',el('b','e',G.results.length-gs),' Evil');S.appendChild(s2);
+ T.appendChild(S);
+ G.order.forEach((id,i)=>{
+  const th=(90+360*(i-mi)/n)*Math.PI/180,on=picking?sel.includes(id):G.team.includes(id),vv=G.lastVote&&G.phase!=='vote'?G.lastVote.votes[id]:undefined;
+  const s=el('div','seat'+(i===G.leader&&G.phase!=='over'?' lead':'')+(on?' on':'')+(vv===true?' ok':vv===false?' no':''));
+  s.style.left=(50+39*Math.cos(th))+'%';s.style.top=(50+39*Math.sin(th))+'%';
+  let role=null;if(G.phase==='over'&&G.reveal)role=G.reveal[id];else if(id===me&&show&&myDeal)role=myDeal.role;
+  const av=el('div','av');av.appendChild(role?crest(role):portrait(id));s.appendChild(av);
+  if(role&&G.phase==='over'&&EVR.includes(role))s.insertAdjacentHTML('beforeend',HORN);
+  if(G.phase==='over'&&G.killed===id)av.insertAdjacentHTML('beforeend',KX);
+  if(i===G.leader&&G.phase!=='over')s.appendChild(el('div','pill','LEADER'));
+  if(G.ladyOn&&G.lady===id&&G.phase!=='over')s.appendChild(el('div','pill lk','LADY'));
+  if(vv!==undefined)s.appendChild(el('div','vt '+(vv?'y':'n'),vv?'✓':'✗'));
+  s.appendChild(el('div','nmx',nm(id)+(id===me?' (you)':'')));
+  if(picking)s.onclick=()=>{sel=sel.includes(id)?sel.filter(x=>x!==id):sel.concat([id]);render()};
+  else if(id===me&&myDeal)s.onclick=()=>{show=!show;render()};
+  T.appendChild(s)});
+ return T}
+function render(){
+ app.replaceChildren();
+ const inGame=G&&G.phase!=='lobby'&&G.order.includes(me);
+ if(!G||G.phase==='lobby'){lobby();return}
+ const T=el('div','card'),tr=el('div','track');
+ for(let i=0;i<5;i++){const r=G.results[i],d=el('div','dot'+(r===true?' s':r===false?' f':i===G.results.length&&G.phase!=='over'?' now':''),r===undefined?SZ[G.n][i]:(r?'✓':'✗'));tr.appendChild(d)}
+ T.appendChild(tr);T.appendChild(el('p','mute','Rejected teams in a row: '+G.rejects+'/5'+(G.n>=7?' · Mission 4 needs 2 fails':'')));
+ if(inGame&&myDeal){const c=el('div','card');c.appendChild(btn(show?'Hide my role':'Show my role','',()=>{show=!show;render()}));
+  if(show){c.appendChild(crest(myDeal.role));c.appendChild(el('p','role '+(myDeal.evil?'evil':'good'),myDeal.role));c.appendChild(el('p','mute',myDeal.info))}app.appendChild(c)}
+ const cr=el('div','cast');[...new Set(G.cast||[])].forEach(r=>{const d=el('div');d.appendChild(crest(r,'sm'));d.appendChild(el('div',null,r));cr.appendChild(d)});if(G.ladyOn){const d=el('div');d.appendChild(crest('Lady','sm'));d.appendChild(el('div',null,'Lady'));cr.appendChild(d)}app.appendChild(cr);
+ app.appendChild(el('p','mute','In play: '+(G.cast||[]).join(', ')+(G.ladyOn?' · Lady of the Lake':'')+((G.ladySeal||[]).length?' · Inspections: '+G.ladySeal.map(e=>nm(e.by)+' checked '+nm(e.t)).join('; '):'')));
+ const lk=Object.keys(LR);if(lk.length){const c2=el('div','card');lk.forEach(k=>c2.appendChild(el('p',null,'Lady of the Lake: '+nm(LR[k].t)+' is '+(LR[k].evil?'EVIL':'GOOD'))));app.appendChild(c2)}
+ app.appendChild(tableView());
+ const a=el('div','card'),n=G.n,lead=G.order[G.leader],mine=cur(me);
+ if(G.phase==='propose'){const need=SZ[n][G.round];
+  a.appendChild(el('h3',null,'Round '+(G.round+1)+': choose '+need+' for the mission'));
+  if(lead===me&&inGame){a.appendChild(el('p','mute','Tap players above, then confirm. You may include yourself.'));
+   a.appendChild(btn('Propose team ('+sel.length+'/'+need+')','pri',async()=>{await act('team',sel);sel=[]},sel.length!==need))}
+  else a.appendChild(el('p','mute','Waiting for '+nm(lead)+' to propose a team.'))}
+ else if(G.phase==='vote'){a.appendChild(el('h3',null,'Vote on the team: '+G.team.map(nm).join(', ')));
+  if(inGame){const cv=mine&&mv.k===G.seq?mv.v:null,vote=async v=>{mv={k:G.seq,v};await act('vote',await seal(G.hostPub,{v}));render()};a.appendChild(btn(cv===true?'Approve ✓':'Approve',cv===true?'g':'',()=>vote(true)));a.appendChild(btn(cv===false?'Reject ✓':'Reject',cv===false?'e':'',()=>vote(false)));a.appendChild(el('p','mute',mine?'Vote saved'+(cv===null?'':': '+(cv?'approve':'reject'))+'. You can change it until everyone has voted; the reveal comes a few seconds after the last vote.':'Cast your vote. You can change it until everyone has voted.'))}
+  else a.appendChild(el('p','mute','Spectating.'))}
+ else if(G.phase==='mission'){a.appendChild(el('h3',null,'Mission in progress: '+G.team.map(nm).join(', ')));
+  if(G.team.includes(me)&&!mine&&myDeal){a.appendChild(btn('Success','g',async()=>act('card',await seal(G.hostPub,{s:true}))));
+   if(myDeal.evil)a.appendChild(btn('Fail','e',async()=>act('card',await seal(G.hostPub,{s:false}))))}
+  else a.appendChild(el('p','mute',G.team.includes(me)?'Card played. Waiting…':'Waiting for the team to play their cards.'))}
+ else if(G.phase==='lady'){a.appendChild(el('h3',null,'Lady of the Lake: '+nm(G.lady)+' inspects a player'));
+  if(G.lady===me&&inGame){a.appendChild(el('p','mute','Choose someone to learn if they are good or evil. The Lady then passes to them.'));G.order.filter(i=>i!==me&&!G.ladyUsed.includes(i)).forEach(i=>a.appendChild(btn(nm(i),'pri',()=>act('lady',i))))}
+  else a.appendChild(el('p','mute','Waiting for the Lady to choose…'))}
+ else if(G.phase==='assassin'){a.appendChild(el('h3',null,'Three missions succeeded! The Assassin gets one guess.'));
+  if(G.assassin===me){a.appendChild(el('p','mute','Who is Merlin?'));G.order.filter(i=>i!==me).forEach(i=>a.appendChild(btn(nm(i),'e',()=>act('kill',i))))}
+  else a.appendChild(el('p','mute',nm(G.assassin)+' is the Assassin and is choosing…'))}
+ else{const g=G.winner==='good';a.appendChild(el('h3',g?'good':'evil',g?'Good wins!':'Evil wins!'));a.appendChild(el('p','mute',G.reason));
+  Object.keys(G.reveal).forEach(i=>{const r=el('div','rv');r.appendChild(crest(G.reveal[i],'sm'));r.appendChild(el('span',null,nm(i)+': '+G.reveal[i]));a.appendChild(r)});
+  if(host)a.appendChild(btn('Start a new game','pri',()=>adv({phase:'lobby',order:[],team:[]})))}
+ app.appendChild(a);
+ if(G.lastVote&&G.phase!=='vote'){const c=el('div','card');c.appendChild(el('h3',null,'Last vote: '+(G.lastVote.ok?'approved':'rejected')));
+  c.appendChild(el('p','mute',Object.keys(G.lastVote.votes).map(i=>nm(i)+(G.lastVote.votes[i]?' ✓':' ✗')).join(' · ')));app.appendChild(c)}
+ if(G.lastMission){const c=el('div','card');c.appendChild(el('p','mute','Last mission: '+(G.lastMission.ok?'succeeded':'failed')+' with '+G.lastMission.fails+' fail card(s) of '+G.lastMission.size+'.'));app.appendChild(c)}
+ if(host&&G.phase!=='over'){const nb=btn(armReset?'Tap again to end this game':'New game (back to lobby)','',()=>{if(!armReset){armReset=true;render();setTimeout(()=>{armReset=false;render()},4000)}else{armReset=false;adv({phase:'lobby',order:[],team:[]})}});nb.style.marginTop='8px';app.appendChild(nb)}
+ if(host&&!secret)app.appendChild(el('p','mute','Host note: this browser lost the game secrets. Start a new game from the lobby.'))}
+function lobby(){
+ const c=el('div','card');c.appendChild(el('h3',null,'Lobby ('+Object.keys(P).length+' joined)'));const pl=el('div','pl');
+ Object.keys(P).forEach(i=>pl.appendChild(el('span','p',nm(i)+(i===me?' (you)':''))));c.appendChild(pl);
+ if(!P[me]){const inp=el('input');inp.placeholder='Your name';inp.maxLength=20;inp.style.marginTop='12px';c.appendChild(inp);
+  c.appendChild(btn('Join game','pri',async()=>{const v=inp.value.trim();if(v)await db.doc('players/'+me).set({name:v,pub:key.pub})}))}
+ else c.appendChild(btn('Leave','',()=>db.doc('players/'+me).delete()));
+ const oc=el('div');oc.style.marginTop='14px';oc.appendChild(el('h3',null,'Options'+(host?'':' (set by host)')));
+ [['mordred','Mordred: evil, hidden from Merlin'],['oberon','Oberon: evil, knows no one'],['lady','Lady of the Lake: checks allegiance after missions 2, 3 and 4'],['bots','Fill empty seats with bots (lets you start with fewer than 5 players)']].forEach(([k,t])=>{const l=el('label','mute');l.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0';const cb=el('input');cb.type='checkbox';cb.style.cssText='width:auto;margin-right:8px';cb.checked=!!O[k];cb.disabled=!host;cb.onchange=()=>db.doc('game/opts').set(Object.assign({},O,{[k]:cb.checked}));l.append(cb,crest(k==='lady'?'Lady':k==='bots'?'Servant':k[0].toUpperCase()+k.slice(1),'sm'),t);oc.appendChild(l)});
+ const nP=Object.keys(P).length;if(nP>=5&&2+(O.mordred?1:0)+(O.oberon?1:0)>EV[Math.min(nP,10)])oc.appendChild(el('p','mute','With '+nP+' players there are only '+EV[Math.min(nP,10)]+' evil seats, filled in this order: Assassin, Mordred, Oberon, Morgana.'));
+ c.appendChild(oc);
+ if(host){const n=Object.keys(P).length;const bn=['Arthur','Lancelot','Gawain','Bors','Kay','Tristan','Gareth','Bedivere','Galahad','Percy'];const addBots=async k=>{let cnt=Object.keys(P).length;for(let j=0;j<k&&cnt<10;j++,cnt++)await db.doc('players/bot'+Date.now()+j).set({name:'Bot '+bn[cnt%bn.length],bot:true})};
+ c.appendChild(btn('Fill to 5 with test bots','',()=>addBots(Math.max(1,5-Object.keys(P).length))));c.appendChild(btn('+1 bot','',()=>addBots(1)));c.appendChild(btn('Remove bots','',async()=>{for(const i of Object.keys(P))if(P[i].bot)await db.doc('players/'+i).delete()}));
+ const short=n<5&&!!O.bots;c.appendChild(btn(short?'Start with bots ('+n+' + '+(5-n)+' bots)':'Start game ('+n+' players)','pri',async()=>{if(Object.keys(P).length<5){await addBots(5-Object.keys(P).length);for(let t=0;t<40&&Object.keys(P).length<5;t++)await new Promise(r=>setTimeout(r,100))}await start()},n>10||(n<5&&!O.bots)||n<1));c.appendChild(el('p','mute','Needs 5 to 10 players. Your browser acts as the game master: keep this tab open during play.'))}
+ else c.appendChild(el('p','mute','Waiting for the host to start. Share this link with 5 to 10 friends.'));
+ app.appendChild(c)}
+const callEl=document.getElementById('call');
+let rm=null,lS=null,pcs={},pend={},tiles={},inCall=false,mic=true,cam=false;
+try{rm=await claude.use('room')}catch(e){}
+const vg=el('div','vg'),ctl=el('div'),st=el('p','mute');
+{const c=el('div','card');c.appendChild(el('h3',null,'Table talk (voice & video)'));c.append(st,vg,ctl);callEl.appendChild(c)}
+const sig=(to,type,data)=>{try{rm.emit('rtc',{from:me,to:to||null,type,data:data||null})}catch(e){}};
+function addTile(id,stream){let t=tiles[id];if(!t){t=el('div','vtile');const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=id===me;t.appendChild(v);t.appendChild(el('span',null,id===me?'You':nm(id)));vg.appendChild(t);tiles[id]=t}t.firstChild.srcObject=stream}
+function rmTile(id){if(tiles[id]){tiles[id].remove();delete tiles[id]}}
+function mk(x){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});lS.getTracks().forEach(t=>pc.addTrack(t,lS));
+ pc.onicecandidate=e=>{if(e.candidate)sig(x,'ice',e.candidate.toJSON())};
+ pc.ontrack=e=>addTile(x,e.streams[0]);
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')st.textContent='Could not connect to '+nm(x)+' (strict network). Try another network.'};
+ pcs[x]=pc;return pc}
+function drop(x){if(pcs[x]){try{pcs[x].close()}catch(e){}delete pcs[x]}delete pend[x];rmTile(x)}
+async function flush(x){const pc=pcs[x];for(const c of(pend[x]||[])){try{await pc.addIceCandidate(c)}catch(e){}}pend[x]=[]}
+async function offerTo(x){const pc=mk(x);const o=await pc.createOffer();await pc.setLocalDescription(o);sig(x,'offer',pc.localDescription.toJSON())}
+async function onSig(d){const x=d.from;
+ if(d.type==='hello'){drop(x);sig(x,'hi');if(me<x)await offerTo(x)}
+ else if(d.type==='hi'){if(!pcs[x]&&me<x)await offerTo(x)}
+ else if(d.type==='bye')drop(x);
+ else if(d.type==='offer'){drop(x);const pc=mk(x);await pc.setRemoteDescription(d.data);await flush(x);const a=await pc.createAnswer();await pc.setLocalDescription(a);sig(x,'answer',pc.localDescription.toJSON())}
+ else if(d.type==='answer'){const pc=pcs[x];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d.data);await flush(x)}}
+ else if(d.type==='ice'){const pc=pcs[x];if(!pc)return;if(pc.remoteDescription){try{await pc.addIceCandidate(d.data)}catch(e){}}else{(pend[x]=pend[x]||[]).push(d.data)}}}
+async function startCall(v){
+ if(!rm||!navigator.mediaDevices){st.textContent='Live chat is not available in this browser.';return}
+ try{lS=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{width:320,height:240,facingMode:'user'}:false})}catch(e){st.textContent='Could not use '+(v?'camera and mic':'the mic')+' ('+(e.name||'blocked')+'). Allow access in your browser; some embedded views block it.';return}
+ inCall=true;mic=true;cam=v;st.textContent='';addTile(me,lS);sig(null,'hello');ctlUi()}
+function leave(){sig(null,'bye');Object.keys(pcs).forEach(drop);if(lS)lS.getTracks().forEach(t=>t.stop());lS=null;Object.keys(tiles).forEach(rmTile);inCall=false;ctlUi()}
+function ctlUi(){ctl.replaceChildren();
+ if(!inCall){ctl.appendChild(btn('Join with video','pri',()=>startCall(true)));ctl.appendChild(btn('Join voice only','',()=>startCall(false)));if(!st.textContent)st.textContent='Discuss, accuse and bluff out loud like at a real table.'}
+ else{ctl.appendChild(btn(mic?'Mute mic':'Unmute mic','',()=>{mic=!mic;lS.getAudioTracks().forEach(t=>t.enabled=mic);ctlUi()}));
+  if(lS.getVideoTracks().length)ctl.appendChild(btn(cam?'Camera off':'Camera on','',()=>{cam=!cam;lS.getVideoTracks().forEach(t=>t.enabled=cam);ctlUi()}));
+  ctl.appendChild(btn('Leave call','',leave))}}
+if(rm){rm.on('rtc',m=>{const d=m.data;if(!inCall||!d||d.from===me||(d.to&&d.to!==me))return;onSig(d).catch(()=>{})});addEventListener('beforeunload',()=>{if(inCall)sig(null,'bye')})}
+else st.textContent='Live chat is unavailable on this link.';
+ctlUi();
+tick();
+})();
+</script>
+</body>
+</html>

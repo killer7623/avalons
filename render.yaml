@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: avalon-online
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_TOKEN
+        generateValue: true
